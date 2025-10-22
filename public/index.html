@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campaign Finance Explorer</title>
+  <link rel="icon" href="data:,">
+  <!-- Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <!-- Styles -->
+  <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+  <!-- ===== Onboarding modal (hidden by default) ===== -->
+  <div id="onboardModal" class="ob-hidden" role="dialog" aria-modal="true" aria-labelledby="obTitle"
+    aria-describedby="obDesc">
+    <div class="ob-backdrop" data-ob-close></div>
+    <div class="ob-panel" role="document">
+      <header class="ob-head">
+        <h2 id="obTitle">Campaign Finance Explorer</h2>
+        <button class="ob-x" type="button" data-ob-close aria-label="Close">×</button>
+      </header>
+      <div class="ob-body" id="obDesc">
+        <section class="ob-main-content">
+          <p><strong>Explore:</strong> Select a Year, Office, and Candidate to see where donations came from on an interactive map.</p>
+          <p><strong>Compare:</strong> Search two candidates and hit Run Compare to see side-by-side totals and state maps.</p>
+          <p><strong>Party:</strong> Choose a presidential cycle (2008–2024) and toggle Democrats/Republicans for party aggregates.</p>
+          <label class="ob-check">
+            <input type="checkbox" id="obDontShow" /> Don't show this again
+          </label>
+        </section>
+      </div>
+      <footer class="ob-foot">
+        <button id="obOpenExplore" class="btn btn-primary" type="button">Go to Explore</button>
+        <button id="obOpenParty" class="btn btn-secondary" type="button">See Party</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===== Site header (logo + tabs + help + compare) ===== -->
+  <header class="site">
+    <div class="container header-bar">
+      <!-- Brand -->
+      <a class="brand" href="/" aria-label="Campaign Finance Explorer">
+        <img src="/logo.png" alt="" width="180" height="46" />
+        <span class="brand-text">Campaign Finance Explorer</span>
+      </a>
+
+      <!-- Help icon -->
+      <button id="helpBtn" class="icon-btn" aria-haspopup="dialog" aria-controls="onboardModal"
+        title="Quick guide">?</button>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" data-tab="explore">Explore</button>
+        <button class="tab" data-tab="party">Party</button>
+      </div>
+
+      <!-- push tools to the far right -->
+      <div class="header-spacer"></div>
+
+      <!-- Compare toolbar (unchanged IDs) -->
+      <div class="compare-toolbar" role="group" aria-label="Compare candidates">
+        <div class="cmp-input">
+          <input id="idA" type="text" placeholder="Candidate A (≥3 chars)" autocomplete="off" />
+          <ul id="suggestA" class="suggest"></ul>
+        </div>
+        <div class="cmp-input">
+          <input id="idB" type="text" placeholder="Candidate B (≥3 chars)" autocomplete="off" />
+          <ul id="suggestB" class="suggest"></ul>
+        </div>
+        <button id="runCompare" class="btn btn-primary" type="button">Run Compare</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Full-width Quick Search row (new) ===== -->
+  <div class="container qs-row" role="search" aria-label="Quick search">
+    <div class="quick-search" id="quickSearch">
+      <input id="q" class="qs-input" type="text" placeholder="Search candidate by name (type ≥3 chars)…"
+        autocomplete="off" aria-label="Search candidate by name" />
+      <button id="clearAll" class="btn btn-ghost qs-clear" title="Clear filters" type="button">Clear</button>
+      <span id="status" class="status" aria-live="polite"></span> <!-- ← moved here -->
+      <ul id="suggest" class="suggest-list" role="listbox" aria-label="Search suggestions"></ul>
+    </div>
+  </div>
+
+  <main>
+    <!-- ===================== EXPLORE ===================== -->
+    <section id="explore" class="panel active">
+      <div class="container grid-3">
+        <!-- Left rail -->
+        <aside class="sidebar">
+          <div class="card">
+            <div class="card-title">Filters</div>
+
+            <label class="fld">
+              <span>Year (required)</span>
+              <select id="exploreYear">
+                <option>2024</option>
+                <option>2022</option>
+                <option>2020</option>
+                <option>2018</option>
+                <option>2016</option>
+              </select>
+            </label>
+
+            <label class="fld">
+              <span>Office</span>
+              <select id="exploreOffice">
+                <option value="P">President</option>
+                <option value="S">Senate</option>
+                <option value="H">House</option>
+              </select>
+            </label>
+
+            <label class="fld">
+              <span>State (optional)</span>
+              <select id="exploreState">
+                <option value="">All States</option>
+              </select>
+            </label>
+
+            <label class="fld">
+              <span>Candidate (matches filters)</span>
+              <select id="exploreCandidate">
+                <option value="">All Candidates</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Explore search (moved; keep commented to avoid duplicate IDs) -->
+          <!--
+          <div class="card search-card">
+            <div class="card-title">Search</div>
+            <div class="search">
+              <div class="searchbox">
+                <input id="q" placeholder="Search candidate (type ≥3 chars)" autocomplete="off" />
+                <ul id="suggest" class="suggest"></ul>
+              </div>
+              <div class="row" style="margin-top:6px;">
+                <button id="search" class="btn">Search</button>
+                <button id="clearAll" class="btn secondary">Clear</button>
+              </div>
+            </div>
+          </div>
+          -->
+
+          <!-- Search results -->
+          <ul id="results" class="results"></ul>
+        </aside>
+
+        <!-- Center column -->
+        <div class="center-map">
+          <div id="map" class="map-shell"></div>
+          <div id="legendBar" class="legend-h" aria-label="Legend"></div>
+
+          <!-- Two stacked D3 maps (Compare) -->
+          <div id="compareSvgs" class="card hidden" style="margin-top:8px;">
+            <div class="cmp-block">
+              <div class="cmp-title" id="cmpATitle">Candidate A</div>
+              <svg id="cmpA" class="geo-mini" viewBox="0 0 960 580" preserveAspectRatio="xMidYMid meet"></svg>
+              <div class="legend-h" id="legendA"></div>
+            </div>
+            <div class="cmp-block" style="margin-top:12px;">
+              <div class="cmp-title" id="cmpBTitle">Candidate B</div>
+              <svg id="cmpB" class="geo-mini" viewBox="0 0 960 580" preserveAspectRatio="xMidYMid meet"></svg>
+              <div class="legend-h" id="legendB"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right rail -->
+        <aside class="sidebar">
+          <div id="details" class="card summary">
+            <div class="card-title"><b id="candName"></b> <span id="candMeta" class="muted"></span></div>
+            <div id="instOutWrap" style="margin-bottom:8px;"><canvas id="donut"></canvas></div>
+            <div>
+              <div class="row head">
+                <span>Top States</span>
+                <button id="exportCsv" class="small btn secondary" type="button">Export CSV</button>
+              </div>
+              <ol id="topStates" class="tops"></ol>
+            </div>
+          </div>
+
+          <div id="compareCard" class="card hidden">
+            <div class="card-title">Receipts</div>
+            <div id="compareMini" class="mini-compare"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== PARTY ===================== -->
+    <section id="party" class="panel">
+      <div class="container grid-3">
+        <aside class="sidebar">
+          <div class="card">
+            <div class="card-title">Filters</div>
+
+            <label class="fld">
+              <span>Year (required)</span>
+              <select id="partyYear"></select>
+            </label>
+
+            <label class="fld">
+              <span>Office</span>
+              <select id="partyOffice">
+                <option value="P">President</option>
+                <option value="S">Senate</option>
+                <option value="H">House</option>
+              </select>
+            </label>
+
+            <label class="fld">
+              <span>State (optional)</span>
+              <select id="partyState">
+                <option value="">All States</option>
+              </select>
+            </label>
+
+            <label class="fld">
+              <span>Candidate (matches filters)</span>
+              <select id="partyCandidate">
+                <option value="">All Candidates</option>
+              </select>
+            </label>
+
+            <div class="row" style="gap:8px;">
+              <button id="partyApply" class="btn" type="button">Apply</button>
+              <button id="partyReset" class="btn secondary" type="button">Reset</button>
+            </div>
+          </div>
+          <div id="partyExplainer" class="card" style="padding:12px;"></div>
+        </aside>
+
+        <div class="center-map">
+          <div id="partyMap" class="map-shell"></div>
+          <div id="partyLegendBar" class="legend-h"></div>
+          <div class="muted xs">Drag to view AK/HI/PR • Double-click to zoom</div>
+        </div>
+
+        <aside class="sidebar">
+          <div class="card">
+            <div class="card-title">Party</div>
+            <div class="row" style="gap:8px;">
+              <button class="btn" data-party="DEM" type="button">Democrats</button>
+              <button class="btn" data-party="REP" type="button">Republicans</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Totals</div>
+            <canvas id="partyTotalsChart"></canvas>
+          </div>
+          <div class="card hidden">
+            <div class="card-title">Legend</div>
+            <div id="partyLegend"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <small>Data: FEC Open API (proxied). Quantile choropleth and party-aware ramps per GEOG 778 plan.</small>
+    </div>
+  </footer>
+
+  <!-- Vendor + App -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="./app.js"></script>
+  <script src="/ui.onboarding.js" defer></script>
+</body>
+
+</html>

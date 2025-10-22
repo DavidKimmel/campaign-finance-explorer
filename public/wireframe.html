@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Campaign Finance Explorer — Wireframe Mockup</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #fff;
+            --ink: #0f172a;
+            --muted: #475569;
+            --grid: #e2e8f0;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+        }
+
+        header {
+            padding: 16px 20px;
+            font-weight: 700;
+            font-size: 20px
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px 12px
+        }
+
+        .tab {
+            background: #edf2f7;
+            border: 1px solid var(--grid);
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer
+        }
+
+        .tab.active {
+            background: var(--card);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, .06)
+        }
+
+        .container {
+            padding: 0 20px 20px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 320px 1fr 360px;
+            gap: 16px
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--grid);
+            border-radius: 12px;
+            padding: 12px
+        }
+
+        .card h3 {
+            margin: 0 0 10px;
+            font-size: 16px
+        }
+
+        .fld {
+            display: block;
+            margin: 8px 0
+        }
+
+        select,
+        input,
+        button {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--grid)
+        }
+
+        .row {
+            display: flex;
+            gap: 8px
+        }
+
+        .map {
+            height: 380px;
+            background: repeating-linear-gradient(45deg, #f1f5f9, #f1f5f9 10px, #eef2f7 10px, #eef2f7 20px);
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b
+        }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            margin-top: 8px
+        }
+
+        .sw {
+            width: 18px;
+            height: 10px;
+            border-radius: 3px;
+            display: inline-block
+        }
+
+        .sw.dem1 {
+            background: #e0ecff
+        }
+
+        .sw.dem2 {
+            background: #bfdbfe
+        }
+
+        .sw.dem3 {
+            background: #93c5fd
+        }
+
+        .sw.dem4 {
+            background: #60a5fa
+        }
+
+        .sw.dem5 {
+            background: #3b82f6
+        }
+
+        .sw.rep1 {
+            background: #fee2e2
+        }
+
+        .sw.rep2 {
+            background: #fecaca
+        }
+
+        .sw.rep3 {
+            background: #fca5a5
+        }
+
+        .sw.rep4 {
+            background: #ef6a6a
+        }
+
+        .sw.rep5 {
+            background: #ef4444
+        }
+
+        .chart {
+            height: 200px;
+            border: 1px dashed #cbd5e1;
+            background: #fafafa;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b
+        }
+
+        .hidden {
+            display: none
+        }
+    </style>
+</head>
+
+<body>
+    <header>Campaign Finance Explorer — Wireframe Mockup</header>
+
+    <div class="tabs">
+        <div class="tab active" data-tab="explore">Explore</div>
+        <div class="tab" data-tab="compare">Compare</div>
+        <div class="tab" data-tab="party">Party</div>
+    </div>
+
+    <div class="container">
+        <div id="explore" class="panel">
+            <div class="grid">
+                <div class="card">
+                    <h3>Filters</h3>
+                    <label class="fld">Year<select>
+                            <option>2024</option>
+                            <option>2020</option>
+                        </select></label>
+                    <label class="fld">Office<select>
+                            <option>President</option>
+                        </select></label>
+                    <label class="fld">State<select>
+                            <option>All states</option>
+                        </select></label>
+                    <label class="fld">Candidate<select>
+                            <option>All candidates</option>
+                        </select></label>
+                    <div class="fld"><input placeholder="Search candidate (type 3+ chars)" /></div>
+                    <div class="row"><button>Search</button><button>Clear</button></div>
+                </div>
+                <div class="card">
+                    <div class="map">State Choropleth (hover states)</div>
+                    <div class="legend">
+                        <span class="sw dem1"></span><span class="sw dem2"></span><span class="sw dem3"></span><span
+                            class="sw dem4"></span><span class="sw dem5"></span>
+                        <span style="color:#64748b">Dem ramp</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Summary</h3>
+                    <div class="chart">Donut: In-state vs Out-of-state</div>
+                    <div class="chart" style="margin-top:8px;height:180px;">Top States (bar list)</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="compare" class="panel hidden">
+            <div class="grid">
+                <div class="card">
+                    <h3>Compare</h3>
+                    <input placeholder="Candidate A ID" class="fld" />
+                    <input placeholder="Candidate B ID" class="fld" />
+                    <button>Run Compare</button>
+                </div>
+                <div class="card">
+                    <div class="map">Map A (mini)</div>
+                    <div class="legend">
+                        <span class="sw dem1"></span><span class="sw dem2"></span><span class="sw dem3"></span><span
+                            class="sw dem4"></span><span class="sw dem5"></span>
+                        <span style="color:#64748b">DEM ramp</span>
+                    </div>
+                    <div class="map" style="margin-top:10px;">Map B (mini)</div>
+                    <div class="legend">
+                        <span class="sw rep1"></span><span class="sw rep2"></span><span class="sw rep3"></span><span
+                            class="sw rep4"></span><span class="sw rep5"></span>
+                        <span style="color:#64748b">REP ramp</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Receipts</h3>
+                    <div class="chart">A vs B bars</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="party" class="panel hidden">
+            <div class="grid">
+                <div class="card">
+                    <h3>Filters</h3>
+                    <label class="fld">Year<select>
+                            <option>2024</option>
+                            <option>2020</option>
+                            <option>2016</option>
+                        </select></label>
+                    <p style="color:#64748b">Party **Totals** & **Totals over time** are sourced from local CSVs.</p>
+                </div>
+                <div class="card">
+                    <div class="map">Party Map (by state)</div>
+                    <div class="legend">
+                        <span class="sw dem2"></span><span class="sw dem4"></span><span class="sw dem5"></span>
+                        <span style="color:#64748b">or REP ramp</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Totals</h3>
+                    <div class="chart">Bar: DEM vs REP (from CSV)</div>
+                    <h3 style="margin-top:12px;">Totals over time</h3>
+                    <div class="chart">Line: DEM vs REP across cycles (from CSV)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(t => t.addEventListener('click', () => {
+            tabs.forEach(x => x.classList.remove('active')); t.classList.add('active');
+            document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(t.dataset.tab).classList.remove('hidden');
+        }));
+    </script>
+</body>
+
+</html>
